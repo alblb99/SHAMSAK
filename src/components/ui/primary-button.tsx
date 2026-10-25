@@ -12,6 +12,8 @@ type PrimaryButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   size?: 'regular' | 'large';
   /** Stretch to the parent's width with the label centered. */
   fullWidth?: boolean;
+  /** Show the → arrow after the label (on by default, as in the home design). */
+  showArrow?: boolean;
 };
 
 const tones = {
@@ -30,6 +32,7 @@ export function PrimaryButton({
   tone = 'navy',
   size = 'regular',
   fullWidth,
+  showArrow = true,
   ...rest
 }: PrimaryButtonProps) {
   const colors = tones[tone];
@@ -48,7 +51,9 @@ export function PrimaryButton({
       <AppText variant="bodyBold" color={colors.text}>
         {label}
       </AppText>
-      <Icon name={{ ios: 'arrow.right', android: 'arrow_forward' }} size={18} color={colors.icon} />
+      {showArrow && (
+        <Icon name={{ ios: 'arrow.right', android: 'arrow_forward' }} size={18} color={colors.icon} />
+      )}
     </Pressable>
   );
 }
