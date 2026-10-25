@@ -12,10 +12,11 @@ const COLUMN_GAP = Spacing.three - Spacing.one;
 type FeaturedProductsProps = {
   products: DemoProduct[];
   onSeeAllPress?: () => void;
+  onProductPress?: (product: DemoProduct) => void;
 };
 
 /** "عروض مميزة": two-column grid that fills from the right. */
-export function FeaturedProducts({ products, onSeeAllPress }: FeaturedProductsProps) {
+export function FeaturedProducts({ products, onSeeAllPress, onProductPress }: FeaturedProductsProps) {
   const contentWidth = useContentWidth();
   const cardWidth = Math.floor((contentWidth - COLUMN_GAP) / 2);
 
@@ -24,7 +25,12 @@ export function FeaturedProducts({ products, onSeeAllPress }: FeaturedProductsPr
       <SectionHeader title="عروض مميزة" actionLabel="عرض الكل" onActionPress={onSeeAllPress} />
       <View style={styles.grid}>
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} width={cardWidth} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            width={cardWidth}
+            onPress={() => onProductPress?.(product)}
+          />
         ))}
       </View>
     </View>

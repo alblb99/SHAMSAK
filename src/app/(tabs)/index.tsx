@@ -17,7 +17,8 @@ import { HERO_SHEET_OVERLAP, HeroBanner } from '@/components/home/hero-banner';
 import { BrandColors, MaxScreenWidth, Radius, ScreenGutter } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
 import { HOME_CATEGORIES, type Category } from '@/data/categories';
-import { DEMO_FEATURED_PRODUCTS } from '@/data/demo-products';
+import { getFeaturedDemoProducts } from '@/data/demo-products';
+import { openProduct } from '@/utils/navigation';
 
 /** Scroll distance after which the floating assistant button shrinks to an icon. */
 const FAB_COMPACT_OFFSET = 120;
@@ -64,7 +65,11 @@ export default function HomeScreen() {
           <View style={styles.column}>
             <CategoryShortcuts categories={HOME_CATEGORIES} onCategoryPress={openCategory} />
             <View style={styles.divider} />
-            <FeaturedProducts products={DEMO_FEATURED_PRODUCTS} onSeeAllPress={openCategories} />
+            <FeaturedProducts
+              products={getFeaturedDemoProducts()}
+              onSeeAllPress={openCategories}
+              onProductPress={openProduct}
+            />
             <AssistantPromo onStartPress={openAssistant} />
           </View>
         </View>

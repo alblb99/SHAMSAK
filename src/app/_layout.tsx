@@ -4,15 +4,19 @@ import { Tajawal_500Medium } from '@expo-google-fonts/tajawal/500Medium';
 import { Tajawal_700Bold } from '@expo-google-fonts/tajawal/700Bold';
 import { Tajawal_800ExtraBold } from '@expo-google-fonts/tajawal/800ExtraBold';
 import { useFonts } from '@expo-google-fonts/tajawal/useFonts';
-import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
 import { BrandColors } from '@/constants/brand';
 
 SplashScreen.preventAutoHideAsync();
+
+// Opening a product link directly still puts the tabs underneath, so "back" has somewhere to go.
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
 
 const ShamsakTheme = {
   ...DefaultTheme,
@@ -26,7 +30,7 @@ const ShamsakTheme = {
   },
 };
 
-export default function TabLayout() {
+export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Tajawal_400Regular,
     Tajawal_500Medium,
@@ -43,7 +47,8 @@ export default function TabLayout() {
     <ThemeProvider value={ShamsakTheme}>
       <StatusBar style="dark" />
       <AnimatedSplashOverlay />
-      <AppTabs />
+      {/* The tabs are one screen of this stack; detail screens push on top of them. */}
+      <Stack screenOptions={{ headerShown: false }} />
     </ThemeProvider>
   );
 }

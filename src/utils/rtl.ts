@@ -19,6 +19,11 @@ export const textAlignRTL: TextStyle['textAlign'] = isNativeRTL ? 'left' : 'righ
 /** Right-aligned text inputs (inputs are not swapped by React Native, so use natural alignment). */
 export const inputAlignRTL: TextStyle['textAlign'] = isNativeRTL ? undefined : 'right';
 
+/** Absolute offset from the visual right edge (the "start" side for Arabic readers). */
+export function rightEdgeRTL(offset: number): ViewStyle {
+  return isNativeRTL ? { start: offset } : { end: offset };
+}
+
 /** Absolute offset from the visual left edge (the "end" side for Arabic readers). */
 export function leftEdgeRTL(offset: number): ViewStyle {
   return isNativeRTL ? { end: offset } : { start: offset };

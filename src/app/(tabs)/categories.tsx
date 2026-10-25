@@ -15,6 +15,7 @@ import { Spacing } from '@/constants/theme';
 import { ALL_CATEGORIES, getCategoryById, type Category } from '@/data/categories';
 import { getDemoProductsByCategory } from '@/data/demo-products';
 import { useContentWidth } from '@/hooks/use-content-width';
+import { openProduct } from '@/utils/navigation';
 import { rowRTL } from '@/utils/rtl';
 
 const GRID_GAP = Spacing.three - Spacing.one;
@@ -176,7 +177,12 @@ function CategoryProducts({
   return (
     <View style={styles.grid}>
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} width={cardWidth} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          width={cardWidth}
+          onPress={() => openProduct(product)}
+        />
       ))}
     </View>
   );
