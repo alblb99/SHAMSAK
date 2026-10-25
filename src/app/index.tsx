@@ -16,7 +16,7 @@ import { FeaturedProducts } from '@/components/home/featured-products';
 import { HERO_SHEET_OVERLAP, HeroBanner } from '@/components/home/hero-banner';
 import { BrandColors, MaxScreenWidth, Radius, ScreenGutter } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
-import { HOME_CATEGORIES } from '@/data/categories';
+import { HOME_CATEGORIES, type Category } from '@/data/categories';
 import { DEMO_FEATURED_PRODUCTS } from '@/data/demo-products';
 
 /** Scroll distance after which the floating assistant button shrinks to an icon. */
@@ -36,7 +36,10 @@ export default function HomeScreen() {
     }, []),
   );
 
-  const openCategories = () => router.navigate('/categories');
+  // Always pass `category` so returning to the grid clears a category chosen earlier.
+  const openCategories = () => router.navigate({ pathname: '/categories', params: { category: '' } });
+  const openCategory = (category: Category) =>
+    router.navigate({ pathname: '/categories', params: { category: category.id } });
   const openAssistant = () => router.navigate('/assistant');
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -59,7 +62,7 @@ export default function HomeScreen() {
 
         <View style={styles.sheet}>
           <View style={styles.column}>
-            <CategoryShortcuts categories={HOME_CATEGORIES} onCategoryPress={openCategories} />
+            <CategoryShortcuts categories={HOME_CATEGORIES} onCategoryPress={openCategory} />
             <View style={styles.divider} />
             <FeaturedProducts products={DEMO_FEATURED_PRODUCTS} onSeeAllPress={openCategories} />
             <AssistantPromo onStartPress={openAssistant} />

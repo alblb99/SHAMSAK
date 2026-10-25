@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/ui/icon';
+import type { CategoryId } from '@/data/categories';
 
 /**
  * DEMO DATA ONLY, copied from the approved home screen design. These products, brands
@@ -7,6 +8,7 @@ import type { IconName } from '@/components/ui/icon';
  */
 export type DemoProduct = {
   id: string;
+  categoryId: CategoryId;
   name: string;
   brand: string;
   price: string;
@@ -22,6 +24,7 @@ export type DemoProduct = {
 export const DEMO_FEATURED_PRODUCTS: DemoProduct[] = [
   {
     id: 'demo-battery-5kwh',
+    categoryId: 'batteries',
     name: 'بطارية ليثيوم 5kWh',
     brand: 'Lithium Power',
     price: '3,750,000',
@@ -33,6 +36,7 @@ export const DEMO_FEATURED_PRODUCTS: DemoProduct[] = [
   },
   {
     id: 'demo-panel-550',
+    categoryId: 'panels',
     name: 'لوح شمسي 550W',
     brand: 'Trina Solar',
     price: '1,250,000',
@@ -43,3 +47,7 @@ export const DEMO_FEATURED_PRODUCTS: DemoProduct[] = [
     icon: { ios: 'sun.max.fill', android: 'solar_power' },
   },
 ];
+
+export function getDemoProductsByCategory(categoryId: CategoryId): DemoProduct[] {
+  return DEMO_FEATURED_PRODUCTS.filter((product) => product.categoryId === categoryId);
+}

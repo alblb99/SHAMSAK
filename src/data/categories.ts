@@ -1,7 +1,9 @@
 import type { IconName } from '@/components/ui/icon';
 
+export type CategoryId = 'panels' | 'batteries' | 'inverters' | 'systems' | 'installation';
+
 export type Category = {
-  id: string;
+  id: CategoryId;
   title: string;
   icon: IconName;
 };
@@ -21,3 +23,8 @@ export const HOME_CATEGORIES: Category[] = [
     icon: { ios: 'wrench.and.screwdriver.fill', android: 'construction' },
   },
 ];
+
+/** Finds a category by id; unknown or missing ids (for example from a URL) return undefined. */
+export function getCategoryById(id: string | undefined): Category | undefined {
+  return HOME_CATEGORIES.find((category) => category.id === id);
+}
