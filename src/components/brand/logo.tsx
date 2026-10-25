@@ -40,13 +40,16 @@ const styles = StyleSheet.create({
   wordmark: {
     alignItems: alignStartRTL,
   },
+  // Tajawal draws the dots of "ش" above the usual ascender, so the line needs extra
+  // height or iOS clips the top of the word.
   arabicName: {
     fontSize: 26,
-    lineHeight: 30,
+    lineHeight: 40,
+    marginBottom: -Spacing.two,
   },
   englishName: {
     fontSize: 15,
-    lineHeight: 17,
+    lineHeight: 21,
   },
   emblem: {
     width: 50,

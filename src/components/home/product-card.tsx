@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   star: {
     fontSize: 17,
-    lineHeight: 22,
+    lineHeight: 24,
   },
   price: {
     flexDirection: rowRTL,
