@@ -1,10 +1,14 @@
 import type { IconName } from '@/components/ui/icon';
-import type { CategoryId } from '@/data/categories';
+import { getCategoryById, type CategoryId } from '@/data/categories';
+import { DEMO_PRODUCTS_V1, getDemoStoreById } from '@/data/catalog';
+import { demoImageSource } from '@/data/demo/images';
+import type { DemoDatasetProduct } from '@/data/demo/types';
+import { formatNumber } from '@/utils/calculator-form';
 
 /**
- * DEMO DATA ONLY, copied from the approved home screen design. These products, brands
- * and prices are samples to preview the layout. Replace with real listings from the
- * backend before launch.
+ * Products as the screens display them. Today every product comes from the
+ * fictional `shamsak_demo_v1` dataset (see src/data/demo), so each one is marked
+ * `isDemo` and its price and rating are labelled as estimates and demo values.
  */
 export type ProductSpec = {
   label: string;
@@ -15,6 +19,8 @@ export type ProductMerchant = {
   name: string;
   tagline?: string;
   rating?: number;
+  /** A fictional demo store, never a verified merchant. */
+  isDemo?: boolean;
 };
 
 export type DemoProduct = {
@@ -26,48 +32,75 @@ export type DemoProduct = {
   currency: string;
   rating: number;
   badge?: string;
-  /** Shown in the home screen's "عروض مميزة" section. */
+  /** Shown in the home screen's "عروض مميزة". */
   featured?: boolean;
   /** Product photo (a `require()`d local image). */
   image?: number;
   /** Shown when a product has no photo. */
   icon: IconName;
-  // Details-screen fields. Each section is only shown once real data is provided.
+  // Details-screen fields. Each section is only shown once data is provided.
   oldPrice?: string;
   reviewCount?: number;
   specs?: ProductSpec[];
   merchant?: ProductMerchant;
+  description?: string;
+  /** Part of a demo dataset: shown with a "تجريبي" label. */
+  isDemo?: boolean;
+  /** The price is an estimate, shown as "سعر تقديري". */
+  priceIsEstimate?: boolean;
+  /** Estimated range, e.g. "760,000 – 1,315,000". */
+  priceRange?: string;
+  /** When the estimate's sources were checked, e.g. "28 أكتوبر 2026". */
+  priceCheckedOn?: string;
+  /** The rating and review count are invented for the demo. */
+  ratingIsSynthetic?: boolean;
+  /** True when the photo shows a similar item rather than this product. */
+  imageIsIllustrative?: boolean;
 };
 
-/** The full product catalog. */
-export const DEMO_PRODUCTS: DemoProduct[] = [
-  {
-    id: 'demo-battery-5kwh',
-    categoryId: 'batteries',
-    name: 'بطارية ليثيوم 5kWh',
-    brand: 'Lithium Power',
-    price: '3,750,000',
-    currency: 'ج.س',
-    rating: 4.7,
-    badge: '10%',
-    featured: true,
-    image: require('@/assets/images/products/battery-5kwh.jpg'),
-    icon: { ios: 'battery.100', android: 'battery_full' },
-  },
-  {
-    id: 'demo-panel-550',
-    categoryId: 'panels',
-    name: 'لوح شمسي 550W',
-    brand: 'Trina Solar',
-    price: '1,250,000',
-    currency: 'ج.س',
-    rating: 4.8,
-    badge: 'خصم',
-    featured: true,
-    image: require('@/assets/images/products/panel-550w.jpg'),
-    icon: { ios: 'sun.max.fill', android: 'solar_power' },
-  },
+const FALLBACK_ICON: IconName = { ios: 'shippingbox.fill', android: 'inventory_2' };
+
+const ARABIC_MONTHS = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
 ];
+
+/** "2026-10-28" → "28 أكتوبر 2026", which reads correctly inside Arabic text. */
+function formatArabicDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return `${day} ${ARABIC_MONTHS[month - 1]} ${year}`;
+}
+
+function fromDemoDataset(product: DemoDatasetProduct): DemoProduct {
+  const store = getDemoStoreById(product.storeId);
+  const image = demoImageSource(product.image.key);
+
+  return {
+    id: product.id,
+    categoryId: product.categoryId,
+    name: product.nameAr,
+    brand: product.brandLabel,
+    price: formatNumber(product.price.estimateSdg),
+    currency: 'ج.س',
+    rating: product.rating.value,
+    reviewCount: product.rating.count,
+    featured: product.featured,
+    image,
+    icon: getCategoryById(product.categoryId)?.icon ?? FALLBACK_ICON,
+    specs: product.specs,
+    description: product.descriptionAr,
+    merchant: store && { name: store.nameAr, tagline: store.specialtyAr, isDemo: true },
+    isDemo: true,
+    priceIsEstimate: true,
+    priceRange: `${formatNumber(product.price.minSdg)} – ${formatNumber(product.price.maxSdg)}`,
+    priceCheckedOn: formatArabicDate(product.price.dateChecked),
+    ratingIsSynthetic: true,
+    imageIsIllustrative: !!image && product.image.isIllustrative,
+  };
+}
+
+/** The full product catalog. */
+export const DEMO_PRODUCTS: DemoProduct[] = DEMO_PRODUCTS_V1.map(fromDemoDataset);
 
 /** Products for the home screen's "عروض مميزة"; adding catalog products does not change it. */
 export function getFeaturedDemoProducts(): DemoProduct[] {

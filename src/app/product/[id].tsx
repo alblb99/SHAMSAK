@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NoticeCard } from '@/components/assistant/notice-card';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { PrimaryButton } from '@/components/ui/primary-button';
@@ -57,7 +58,7 @@ function ProductDetails({ product }: { product: DemoProduct }) {
     [],
   );
   const showComingSoon = () => {
-    setNotice('الطلب والسلة سيتوفران قريباً');
+    setNotice(product.isDemo ? 'هذا منتج تجريبي ولا يمكن طلبه' : 'الطلب والسلة سيتوفران قريباً');
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_DURATION_MS);
   };
@@ -83,6 +84,14 @@ function ProductDetails({ product }: { product: DemoProduct }) {
             <Icon name={product.icon} size={96} color={BrandColors.navyLight} />
           )}
 
+          {product.imageIsIllustrative && (
+            <View style={[styles.imageNote, leftEdgeRTL(ScreenGutter)]}>
+              <AppText variant="label" color={BrandColors.white}>
+                صورة توضيحية
+              </AppText>
+            </View>
+          )}
+
           {product.badge && (
             <View style={[styles.badge, rightEdgeRTL(ScreenGutter)]}>
               <AppText variant="captionBold" align="center">
@@ -103,6 +112,12 @@ function ProductDetails({ product }: { product: DemoProduct }) {
               </AppText>
             </View>
 
+            {product.isDemo && (
+              <NoticeCard title="منتج تجريبي">
+                المتجر والسعر والمخزون والتقييمات في هذه الصفحة بيانات تجريبية لعرض التطبيق، وليست عرضاً حقيقياً للبيع ولا تقييمات من عملاء.
+              </NoticeCard>
+            )}
+
             <View style={styles.ratingRow}>
               <AppText variant="bodyBold" color={BrandColors.yellow} style={styles.star}>
                 ★
@@ -110,12 +125,19 @@ function ProductDetails({ product }: { product: DemoProduct }) {
               <AppText variant="bodyBold">{product.rating.toFixed(1)}</AppText>
               {product.reviewCount !== undefined && (
                 <AppText variant="caption" color={BrandColors.textSecondary}>
-                  {`(${product.reviewCount} تقييم)`}
+                  {product.ratingIsSynthetic
+                    ? `(${product.reviewCount} تقييم تجريبي)`
+                    : `(${product.reviewCount} تقييم)`}
                 </AppText>
               )}
             </View>
 
             <View style={styles.priceBlock}>
+              {product.priceIsEstimate && (
+                <AppText variant="captionBold" color={BrandColors.textSecondary}>
+                  سعر تقديري
+                </AppText>
+              )}
               <View style={styles.priceRow}>
                 <AppText variant="display" style={styles.price}>
                   {product.price}
@@ -127,11 +149,30 @@ function ProductDetails({ product }: { product: DemoProduct }) {
                   {`${product.oldPrice} ${product.currency}`}
                 </AppText>
               )}
+              {product.priceRange && (
+                <AppText variant="caption" color={BrandColors.textMuted}>
+                  {`النطاق التقديري ${product.priceRange} ${product.currency}، حسب مراجع سوق راجعناها في ${product.priceCheckedOn}. الأسعار الفعلية تتغير مع سعر الصرف.`}
+                </AppText>
+              )}
             </View>
+
+            {product.description && (
+              <View style={styles.section}>
+                <AppText variant="heading">الوصف</AppText>
+                <AppText variant="body" color={BrandColors.textSecondary}>
+                  {product.description}
+                </AppText>
+              </View>
+            )}
 
             {hasSpecs && (
               <View style={styles.section}>
                 <AppText variant="heading">المواصفات</AppText>
+                {product.isDemo && (
+                  <AppText variant="caption" color={BrandColors.textMuted}>
+                    قيم نموذجية لهذا النوع من المنتجات، وليست مواصفات طراز محدد.
+                  </AppText>
+                )}
                 <View style={styles.specs}>
                   {product.specs?.map((spec, index) => (
                     <View key={spec.label} style={[styles.specRow, index > 0 && styles.specDivider]}>
@@ -148,17 +189,27 @@ function ProductDetails({ product }: { product: DemoProduct }) {
             {product.merchant && (
               <View style={styles.merchant}>
                 <View style={styles.merchantIcon}>
-                  <Icon
-                    name={{ ios: 'checkmark.seal.fill', android: 'verified' }}
-                    size={26}
-                    color={BrandColors.success}
-                  />
+                  {/* A demo store must never show the "verified" seal. */}
+                  {product.merchant.isDemo ? (
+                    <Icon name={{ ios: 'storefront', android: 'storefront' }} size={24} color={BrandColors.textMuted} />
+                  ) : (
+                    <Icon
+                      name={{ ios: 'checkmark.seal.fill', android: 'verified' }}
+                      size={26}
+                      color={BrandColors.success}
+                    />
+                  )}
                 </View>
                 <View style={styles.merchantText}>
                   <AppText variant="bodyBold">{product.merchant.name}</AppText>
                   {product.merchant.tagline && (
                     <AppText variant="caption" color={BrandColors.textSecondary}>
                       {product.merchant.tagline}
+                    </AppText>
+                  )}
+                  {product.merchant.isDemo && (
+                    <AppText variant="caption" color={BrandColors.textMuted}>
+                      متجر تجريبي، ليس تاجراً حقيقياً
                     </AppText>
                   )}
                 </View>
@@ -261,6 +312,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: BrandColors.gray,
     overflow: 'hidden',
+  },
+  imageNote: {
+    position: 'absolute',
+    bottom: SHEET_OVERLAP + Spacing.three,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.half,
+    borderRadius: Radius.pill,
+    backgroundColor: 'rgba(16, 28, 54, 0.6)',
   },
   badge: {
     position: 'absolute',

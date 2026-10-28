@@ -100,7 +100,7 @@ export function recommendSystem(answers: Required<GuideAnswers>): GuideRecommend
       summary:
         'المضخة تعمل نهاراً مباشرة من الألواح عبر محوّل مخصص للمضخات، ويُخزَّن الماء في خزان بدلاً من تخزين الكهرباء في بطاريات.',
       components: ['ألواح شمسية', 'محوّل أو إنفرتر مخصص للمضخات', 'هياكل تثبيت وكوابل وحمايات', 'خزان مياه (اختياري)'],
-      categories: ['panels', 'inverters', 'installation'],
+      categories: ['pumps', 'panels', 'installation'],
     };
     notes.push('الحجم يعتمد على قدرة المضخة وعمق البئر وكمية الماء اليومية، والفني يحددها بالمعاينة.');
   } else if (grid === 'stable' && night === 'daytime') {

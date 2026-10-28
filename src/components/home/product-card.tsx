@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon';
 import { BrandColors, Radius, Shadows } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
 import type { DemoProduct } from '@/data/demo-products';
-import { alignStartRTL, rowRTL } from '@/utils/rtl';
+import { alignStartRTL, isNativeRTL, leftEdgeRTL, rowRTL } from '@/utils/rtl';
 
 type ProductCardProps = {
   product: DemoProduct;
@@ -18,7 +18,11 @@ export function ProductCard({ product, width, onPress }: ProductCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${product.name}، ${product.price} ${product.currency}`}
+      accessibilityLabel={
+        product.isDemo
+          ? `${product.name}، منتج تجريبي، سعر تقديري ${product.price} ${product.currency}`
+          : `${product.name}، ${product.price} ${product.currency}`
+      }
       onPress={onPress}
       style={({ pressed }) => [styles.card, { width }, pressed && styles.pressed]}>
       <View style={styles.imageArea}>
@@ -42,6 +46,13 @@ export function ProductCard({ product, width, onPress }: ProductCardProps) {
             </View>
           </View>
         )}
+        {product.isDemo && (
+          <View style={[styles.demoTag, leftEdgeRTL(Spacing.two)]}>
+            <AppText variant="label" color={BrandColors.white} align="center">
+              تجريبي
+            </AppText>
+          </View>
+        )}
       </View>
 
       <View style={styles.body}>
@@ -61,10 +72,22 @@ export function ProductCard({ product, width, onPress }: ProductCardProps) {
             <AppText variant="captionBold" color="#E0A800">
               {product.rating.toFixed(1)}
             </AppText>
+            {product.ratingIsSynthetic && (
+              <AppText variant="label" color={BrandColors.textMuted}>
+                تجريبي
+              </AppText>
+            )}
           </View>
-          <View style={styles.price}>
-            <AppText variant="bodyBold">{product.price}</AppText>
-            <AppText variant="label">{product.currency}</AppText>
+          <View style={styles.priceBlock}>
+            {product.priceIsEstimate && (
+              <AppText variant="label" color={BrandColors.textSecondary}>
+                سعر تقديري
+              </AppText>
+            )}
+            <View style={styles.price}>
+              <AppText variant="bodyBold">{product.price}</AppText>
+              <AppText variant="label">{product.currency}</AppText>
+            </View>
           </View>
         </View>
       </View>
@@ -105,16 +128,28 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     backgroundColor: BrandColors.yellow,
   },
+  // Opposite corner from the offer badge.
+  demoTag: {
+    position: 'absolute',
+    top: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.half,
+    borderRadius: Radius.pill,
+    backgroundColor: BrandColors.navy,
+  },
   body: {
     paddingTop: Spacing.two + Spacing.one,
     paddingHorizontal: Spacing.three - Spacing.one,
     paddingBottom: Spacing.three - Spacing.one,
     gap: Spacing.half,
   },
+  // Long prices (millions of SDG) wrap below the rating instead of being cut off.
   priceRow: {
     flexDirection: rowRTL,
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: Spacing.two,
     marginTop: Spacing.one,
   },
   rating: {
@@ -125,6 +160,10 @@ const styles = StyleSheet.create({
   star: {
     fontSize: 17,
     lineHeight: 24,
+  },
+  // Keeps "سعر تقديري" above the price on the left side of the card.
+  priceBlock: {
+    alignItems: isNativeRTL ? 'flex-start' : 'flex-end',
   },
   price: {
     flexDirection: rowRTL,

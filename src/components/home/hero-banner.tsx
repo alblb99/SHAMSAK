@@ -17,13 +17,14 @@ type HeroBannerProps = {
   query: string;
   onQueryChange: (text: string) => void;
   onBrowsePress?: () => void;
+  onMenuPress?: () => void;
 };
 
 /**
  * Full-width top of the home screen from the approved design: the Khartoum rooftop
  * photo under a navy fade, with the header, search and hero message on top.
  */
-export function HeroBanner({ query, onQueryChange, onBrowsePress }: HeroBannerProps) {
+export function HeroBanner({ query, onQueryChange, onBrowsePress, onMenuPress }: HeroBannerProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -40,7 +41,7 @@ export function HeroBanner({ query, onQueryChange, onBrowsePress }: HeroBannerPr
       <View style={styles.fade} />
 
       <View style={styles.column}>
-        <HomeHeader />
+        <HomeHeader onMenuPress={onMenuPress} />
         <SearchBar value={query} onChangeText={onQueryChange} />
 
         <View style={styles.message}>

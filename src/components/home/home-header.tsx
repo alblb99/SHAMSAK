@@ -6,14 +6,21 @@ import { Icon } from '@/components/ui/icon';
 import { BrandColors, Radius } from '@/constants/brand';
 import { rowRTL } from '@/utils/rtl';
 
+type HomeHeaderProps = {
+  /** The menu button opens the More tab (account, settings, support). */
+  onMenuPress?: () => void;
+};
+
 /** Header on the hero photo: menu (right), logo (center), language switch (left). */
-export function HomeHeader() {
+export function HomeHeader({ onMenuPress }: HomeHeaderProps) {
   return (
     <View style={styles.container}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="القائمة"
+        accessibilityHint="يفتح المزيد: الحساب والإعدادات"
         hitSlop={8}
+        onPress={onMenuPress}
         style={({ pressed }) => [styles.side, pressed && styles.pressed]}>
         <Icon name={{ ios: 'line.3.horizontal', android: 'menu' }} size={28} color={BrandColors.white} />
       </Pressable>

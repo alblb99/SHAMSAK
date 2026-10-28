@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,6 +42,14 @@ const TABS = [
   },
 ] as const satisfies readonly { name: string; href: string; label: string; icon: IconName }[];
 
+/**
+ * The Categories tab always opens the category grid, even when a category (e.g.
+ * إنفرترات) was open, so the tab works like the back arrow at the top.
+ */
+function openCategoriesTop() {
+  router.navigate({ pathname: '/categories', params: { category: '' } });
+}
+
 /** Branded bottom navigation. The first tab (الرئيسية) sits on the right for RTL readers. */
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
@@ -51,7 +60,11 @@ export default function AppTabs() {
       <TabList style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, Spacing.two) }]}>
         {TABS.map((tab) => (
           <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-            <TabButton label={tab.label} icon={tab.icon} />
+            <TabButton
+              label={tab.label}
+              icon={tab.icon}
+              onOpenTop={tab.name === 'categories' ? openCategoriesTop : undefined}
+            />
           </TabTrigger>
         ))}
       </TabList>
@@ -62,15 +75,17 @@ export default function AppTabs() {
 type TabButtonProps = TabTriggerSlotProps & {
   label: string;
   icon: IconName;
+  /** Replaces the default tab press, to open the tab at its top level. */
+  onOpenTop?: () => void;
 };
 
-function TabButton({ label, icon, isFocused, onPress, onLongPress }: TabButtonProps) {
+function TabButton({ label, icon, isFocused, onPress, onLongPress, onOpenTop }: TabButtonProps) {
   return (
     <Pressable
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
-      onPress={onPress}
+      onPress={onOpenTop ?? onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.tab, pressed && styles.pressed]}>
       <View style={styles.iconBox}>

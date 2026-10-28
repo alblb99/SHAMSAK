@@ -6,7 +6,9 @@ export type CategoryId =
   | 'inverters'
   | 'systems'
   | 'installation'
-  | 'accessories';
+  | 'accessories'
+  | 'controllers'
+  | 'pumps';
 
 export type Category = {
   id: CategoryId;
@@ -53,6 +55,17 @@ const CATEGORIES_BY_ID: Record<CategoryId, Category> = {
     icon: { ios: 'cable.connector', android: 'cable' },
     image: require('@/assets/images/categories/accessories.jpg'),
   },
+  // No photos yet, so these two show their icon tiles.
+  controllers: {
+    id: 'controllers',
+    title: 'منظمات شحن',
+    icon: { ios: 'dial.medium.fill', android: 'tune' },
+  },
+  pumps: {
+    id: 'pumps',
+    title: 'مضخات شمسية',
+    icon: { ios: 'drop.fill', android: 'water_drop' },
+  },
 };
 
 /** The five shortcuts on the approved home screen, in their approved order. */
@@ -60,9 +73,21 @@ export const HOME_CATEGORIES: Category[] = (
   ['panels', 'batteries', 'inverters', 'systems', 'installation'] as const
 ).map((id) => CATEGORIES_BY_ID[id]);
 
-/** Every category, in the order of the approved Categories screen (first item sits on the right). */
+/**
+ * Every category, in the order of the approved Categories screen (first item sits on the right),
+ * followed by the two added with the demo catalog.
+ */
 export const ALL_CATEGORIES: Category[] = (
-  ['batteries', 'panels', 'systems', 'inverters', 'accessories', 'installation'] as const
+  [
+    'batteries',
+    'panels',
+    'systems',
+    'inverters',
+    'accessories',
+    'installation',
+    'controllers',
+    'pumps',
+  ] as const
 ).map((id) => CATEGORIES_BY_ID[id]);
 
 /** Finds a category by id; unknown or missing ids (for example from a URL) return undefined. */

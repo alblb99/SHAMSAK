@@ -42,6 +42,7 @@ export default function HomeScreen() {
   const openCategory = (category: Category) =>
     router.navigate({ pathname: '/categories', params: { category: category.id } });
   const openAssistant = () => router.navigate('/assistant');
+  const openMore = () => router.navigate('/more');
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const shouldBeCompact = event.nativeEvent.contentOffset.y > FAB_COMPACT_OFFSET;
@@ -59,7 +60,12 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
         scrollEventThrottle={16}>
-        <HeroBanner query={query} onQueryChange={setQuery} onBrowsePress={openCategories} />
+        <HeroBanner
+          query={query}
+          onQueryChange={setQuery}
+          onBrowsePress={openCategories}
+          onMenuPress={openMore}
+        />
 
         <View style={styles.sheet}>
           <View style={styles.column}>
