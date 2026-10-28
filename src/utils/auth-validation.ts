@@ -57,3 +57,26 @@ export function validateProfile(input: { fullName: string; phone: string }): Fie
 export function hasErrors(errors: Record<string, string | undefined>): boolean {
   return Object.values(errors).some(Boolean);
 }
+
+export function validateNewPassword(password: string, confirmPassword: string): FieldErrors<'password' | 'confirmPassword'> {
+  const errors: FieldErrors<'password' | 'confirmPassword'> = {};
+  if (password.length < MIN_PASSWORD_LENGTH) errors.password = `كلمة المرور ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`;
+  if (confirmPassword !== password) errors.confirmPassword = 'كلمتا المرور غير متطابقتين.';
+  return errors;
+}
+
+export function validateNewRep(input: {
+  fullName: string;
+  email: string;
+  password: string;
+}): FieldErrors<'fullName' | 'email' | 'password'> {
+  const errors: FieldErrors<'fullName' | 'email' | 'password'> = {};
+  const name = input.fullName.trim();
+  if (name.length < 2 || name.length > MAX_NAME_LENGTH) errors.fullName = 'اكتب اسم المندوب (حرفان على الأقل).';
+  const email = emailError(input.email);
+  if (email) errors.email = email;
+  if (input.password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `كلمة المرور المؤقتة ${MIN_PASSWORD_LENGTH} أحرف على الأقل.`;
+  }
+  return errors;
+}

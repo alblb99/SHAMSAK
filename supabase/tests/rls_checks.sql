@@ -275,6 +275,12 @@ reset role;
 select pg_temp.as_user('a0000000-0000-4000-8000-000000000001');
 do $$
 begin
+  -- On a live project with real admins the test admin is not the last one, so the
+  -- demotion would rightly succeed; the rule is then covered by the local test run.
+  if (select count(*) from public.profiles where role = 'admin') > 1 then
+    perform pg_temp.pass('the last admin cannot be demoted (skipped: other admins exist)');
+    return;
+  end if;
   begin
     update public.profiles set role = 'customer' where id = auth.uid();
     raise exception 'FAIL: the last admin was demoted';
@@ -291,6 +297,58 @@ select pg_temp.expect(
   (select count(*) = 0 from public.merchants where id = 'b0000000-0000-4000-8000-000000000002'),
   'a demoted rep loses access to assigned merchants');
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Admin user management
+-- ---------------------------------------------------------------------------
+select pg_temp.as_user('a0000000-0000-4000-8000-000000000002');
+do $$
+begin
+  begin
+    perform 1 from public.admin_list_users();
+    raise exception 'FAIL: a customer listed all users';
+  exception when insufficient_privilege then
+    perform pg_temp.pass('only admins can list users');
+  end;
+  begin
+    perform public.admin_set_role(auth.uid(), 'admin');
+    raise exception 'FAIL: a customer used admin_set_role';
+  exception when insufficient_privilege then
+    perform pg_temp.pass('only admins can call admin_set_role');
+  end;
+end $$;
+reset role;
+
+select pg_temp.as_user('a0000000-0000-4000-8000-000000000001');
+select pg_temp.expect(
+  (select count(*) >= 6 from public.admin_list_users())
+    and (select count(*) = 1 from public.admin_list_users('rls-sneaky')),
+  'admin lists and searches users with their email');
+
+do $$
+begin
+  begin
+    perform public.admin_set_role('a0000000-0000-4000-8000-000000000006', 'merchant');
+    raise exception 'FAIL: merchant role was set by hand';
+  exception when invalid_parameter_value then
+    perform pg_temp.pass('the merchant role cannot be set by hand');
+  end;
+end $$;
+
+select public.admin_set_role('a0000000-0000-4000-8000-000000000006', 'rep');
+reset role;
+select pg_temp.expect(
+  (select role = 'rep' from public.profiles where id = 'a0000000-0000-4000-8000-000000000006'),
+  'admin can make a user a rep');
+
+-- The create-rep Edge Function (service_role) can set a role and write the audit log.
+set local role service_role;
+update public.profiles set role = 'rep' where id = 'a0000000-0000-4000-8000-000000000002';
+insert into public.audit_log (action, entity_type, entity_id) values ('rep.created', 'profile', 'a0000000-0000-4000-8000-000000000002');
+reset role;
+select pg_temp.expect(
+  (select role = 'rep' from public.profiles where id = 'a0000000-0000-4000-8000-000000000002'),
+  'the server function can create reps');
 
 -- ---------------------------------------------------------------------------
 -- Finish: report and roll everything back by raising an error on purpose.

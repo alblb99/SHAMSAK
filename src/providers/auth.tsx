@@ -33,6 +33,7 @@ type AuthContextValue = {
   signUp: (fullName: string, email: string, password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   updateProfile: (changes: { fullName: string; phone: string }) => Promise<AuthResult>;
+  changePassword: (newPassword: string) => Promise<AuthResult>;
   refreshProfile: () => Promise<void>;
 };
 
@@ -132,6 +133,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [loadProfile, session],
   );
 
+  const changePassword = useCallback(async (newPassword: string): Promise<AuthResult> => {
+    if (!supabase) return NOT_CONFIGURED;
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (!error) return {};
+    if (error.message.toLowerCase().includes('different from the old')) {
+      return { error: 'اختر كلمة مرور مختلفة عن الحالية.' };
+    }
+    return { error: toArabicError(error.message) };
+  }, []);
+
   const refreshProfile = useCallback(() => loadProfile(session?.user.id), [loadProfile, session]);
 
   return (
@@ -145,6 +156,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         signUp,
         signOut,
         updateProfile,
+        changePassword,
         refreshProfile,
       }}>
       {children}

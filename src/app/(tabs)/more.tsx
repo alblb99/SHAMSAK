@@ -56,11 +56,25 @@ export default function MoreScreen() {
             </View>
           </View>
 
+          {profile?.role === 'admin' && (
+            <ActionTile
+              title="لوحة الإدارة"
+              description="المستخدمون والأدوار وإضافة المندوبين"
+              icon={{ ios: 'shield.lefthalf.filled', android: 'admin_panel_settings' }}
+              onPress={() => router.push('/admin')}
+            />
+          )}
           <ActionTile
             title="بيانات الحساب"
             description="الاسم ورقم الهاتف"
             icon={{ ios: 'person.text.rectangle', android: 'badge' }}
             onPress={() => router.push('/account')}
+          />
+          <ActionTile
+            title="تغيير كلمة المرور"
+            description="غيّر كلمة المرور، خاصة إذا استلمت كلمة مؤقتة"
+            icon={{ ios: 'key.fill', android: 'key' }}
+            onPress={() => router.push('/change-password')}
           />
           <PrimaryButton
             label={isSigningOut ? 'جارٍ تسجيل الخروج…' : 'تسجيل الخروج'}

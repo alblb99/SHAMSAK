@@ -62,8 +62,9 @@ export default function RootLayout() {
  * Level Security is what protects the data.
  */
 function RootStack() {
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const isSignedIn = !!session;
+  const isAdmin = isSignedIn && profile?.role === 'admin';
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -73,6 +74,12 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn} redirectTo="/auth/sign-in">
         <Stack.Screen name="account" />
+        <Stack.Screen name="change-password" />
+        <Stack.Protected guard={isAdmin} redirectTo="/more">
+          <Stack.Screen name="admin" />
+          <Stack.Screen name="admin/users" />
+          <Stack.Screen name="admin/new-rep" />
+        </Stack.Protected>
       </Stack.Protected>
     </Stack>
   );

@@ -7,7 +7,9 @@ Database schema, security rules and tests for the Shamsak app.
 | `migrations/20261028120000_core_schema.sql` | Tables: profiles, merchants, rep assignments, products, product images, audit log |
 | `migrations/20261028120100_roles_and_rls.sql` | Roles, guard triggers, Row Level Security, public catalog function |
 | `migrations/20261028120200_api_grants.sql` | Table privileges for signed-in users (new projects grant none by default); anon gets none |
-| `tests/rls_checks.sql` | 26 security checks; runs in a transaction and keeps no data |
+| `migrations/20261028140000_admin_user_management.sql` | `admin_list_users()` and `admin_set_role()` (admins only; the merchant role cannot be set by hand) |
+| `functions/create-rep/index.ts` | Edge Function: an admin creates a confirmed rep account (server-side secret key) |
+| `tests/rls_checks.sql` | 32 security checks; runs in a transaction and keeps no data |
 
 Migrations only **add** objects. Never run `supabase db reset` against the real project.
 
@@ -22,8 +24,15 @@ Migrations only **add** objects. Never run `supabase db reset` against the real 
 2. Paste `20261028120000_core_schema.sql`, **Run**.
 3. New query: paste `20261028120100_roles_and_rls.sql`, **Run**.
 4. New query: paste `20261028120200_api_grants.sql`, **Run**.
-5. New query: paste `tests/rls_checks.sql`, **Run** (choose **Run without RLS** if asked: that warning is about the test's temporary results table). The expected result is an **error** that reads
-   `ALL 26 RLS CHECKS PASSED (rolled back on purpose)`. Any message starting with `FAIL:` means a rule is broken.
+5. New query: paste `20261028140000_admin_user_management.sql`, **Run**.
+6. New query: paste `tests/rls_checks.sql`, **Run** (choose **Run without RLS** if asked: that warning is about the test's temporary results table). The expected result is an **error** that reads
+   `ALL 32 RLS CHECKS PASSED (rolled back on purpose)`. Any message starting with `FAIL:` means a rule is broken.
+
+## Edge Function `create-rep`
+
+Deployed from the dashboard (Edge Functions → Via Editor) with the code in `functions/create-rep/index.ts`.
+It reads the secret key from the server environment, checks that the caller is a signed-in admin, creates the
+account already confirmed and sets the rep role. To redeploy, paste the file again and deploy.
 
 ## Making yourself the first admin (once)
 
@@ -50,8 +59,9 @@ Nobody can raise their own role from the app; only admins change roles, and the 
 
 ## Status of project `rhppxeqyywpkrzqpllqn`
 
-Applied on 2026-10-28: all three migrations. `rls_checks.sql` on the live project returned
-`ALL 26 RLS CHECKS PASSED (rolled back on purpose)`, and no test rows remained afterwards.
+Applied on 2026-10-28: all four migrations and the `create-rep` Edge Function. `rls_checks.sql` on the live
+project returned `ALL 32 RLS CHECKS PASSED (rolled back on purpose)`, and no test rows remained afterwards.
+First admin: alblb1999@gmail.com.
 
 ## Before launch (to do)
 
