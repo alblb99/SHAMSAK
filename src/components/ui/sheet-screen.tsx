@@ -10,7 +10,7 @@ import { BrandColors, MaxScreenWidth, Radius, ScreenGutter } from '@/constants/b
 import { Spacing } from '@/constants/theme';
 import { rowRTL } from '@/utils/rtl';
 
-type AssistantFrameProps = {
+type SheetScreenProps = {
   title: string;
   backLabel: string;
   onBack: () => void;
@@ -21,17 +21,17 @@ type AssistantFrameProps = {
 };
 
 /**
- * Shared frame for the assistant screens, matching the Categories screen: navy top,
- * a white sheet with the title in the middle and the back arrow on the left.
+ * Shared frame for the assistant and account screens, matching the Categories screen:
+ * navy top, a white sheet with the title in the middle and the back arrow on the left.
  */
-export function AssistantFrame({
+export function SheetScreen({
   title,
   backLabel,
   onBack,
   children,
   scrollRef,
   bottomInset = 0,
-}: AssistantFrameProps) {
+}: SheetScreenProps) {
   const insets = useSafeAreaInsets();
 
   // The top of this screen is navy, so use light status bar text while it is focused.

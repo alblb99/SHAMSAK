@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ActionTile } from '@/components/assistant/action-tile';
-import { AssistantFrame } from '@/components/assistant/assistant-frame';
 import { AssistantIntro } from '@/components/assistant/assistant-intro';
 import { ChoiceChip } from '@/components/assistant/choice-chip';
 import { EmptyState } from '@/components/assistant/empty-state';
@@ -12,6 +11,7 @@ import { NoticeCard } from '@/components/assistant/notice-card';
 import { SearchBar } from '@/components/home/search-bar';
 import { AppText } from '@/components/ui/app-text';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { SheetScreen } from '@/components/ui/sheet-screen';
 import { BrandColors } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
 import { FAQ_TOPICS, FAQS, POPULAR_FAQ_IDS, searchFaqs, type FaqTopicId } from '@/data/assistant/faqs';
@@ -51,7 +51,7 @@ export default function AssistantScreen() {
   };
 
   return (
-    <AssistantFrame title="مساعد شمسك" backLabel="الرئيسية" onBack={() => router.navigate('/')}>
+    <SheetScreen title="مساعد شمسك" backLabel="الرئيسية" onBack={() => router.navigate('/')}>
       <AssistantIntro />
 
       <View style={styles.tools}>
@@ -129,7 +129,7 @@ export default function AssistantScreen() {
       <NoticeCard title="معلومات عامة وتقديرية">
         إجابات المساعد إرشادية ولا تغني عن معاينة فني مختص لموقعك قبل الشراء والتركيب.
       </NoticeCard>
-    </AssistantFrame>
+    </SheetScreen>
   );
 }
 

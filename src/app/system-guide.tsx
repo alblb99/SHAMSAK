@@ -3,12 +3,12 @@ import { useCallback, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AssistantFrame } from '@/components/assistant/assistant-frame';
 import { CategoryLinks } from '@/components/assistant/category-links';
 import { NoticeCard } from '@/components/assistant/notice-card';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { SheetScreen } from '@/components/ui/sheet-screen';
 import { BrandColors, Radius, Shadows } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
 import {
@@ -68,7 +68,7 @@ export default function SystemGuideScreen() {
   );
 
   return (
-    <AssistantFrame
+    <SheetScreen
       title="ساعدني أختار النظام"
       backLabel={stepIndex > 0 ? 'السؤال السابق' : 'رجوع إلى المساعد'}
       onBack={previous}
@@ -81,7 +81,7 @@ export default function SystemGuideScreen() {
       ) : (
         <Question step={step} index={stepIndex} selected={answers[step.id]} onChoose={choose} />
       )}
-    </AssistantFrame>
+    </SheetScreen>
   );
 }
 

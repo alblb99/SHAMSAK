@@ -52,3 +52,12 @@ Nobody can raise their own role from the app; only admins change roles, and the 
 
 Applied on 2026-10-28: all three migrations. `rls_checks.sql` on the live project returned
 `ALL 26 RLS CHECKS PASSED (rolled back on purpose)`, and no test rows remained afterwards.
+
+## Before launch (to do)
+
+- **Custom SMTP.** The built-in Supabase email sender is for testing only and sends very few emails per hour.
+  Set up an SMTP provider (Authentication → Emails → SMTP Settings) before real users sign up.
+- **Confirmation email.** With custom SMTP, the "Confirm sign up" template can be edited: switch it to Arabic
+  and a 6-digit code (`{{ .Token }}`) entered in the app, instead of a link.
+- **Site URL.** Today the confirmation link confirms the account, then redirects to the default Site URL
+  (`http://localhost:3000`), which shows an error page. The code-based email above removes that step.

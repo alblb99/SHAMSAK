@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApplianceRow } from '@/components/assistant/appliance-row';
-import { AssistantFrame } from '@/components/assistant/assistant-frame';
 import { CategoryLinks } from '@/components/assistant/category-links';
 import { ChoiceChip } from '@/components/assistant/choice-chip';
 import { EmptyState } from '@/components/assistant/empty-state';
@@ -13,6 +12,7 @@ import { NumberField } from '@/components/assistant/number-field';
 import { ResultCard } from '@/components/assistant/result-card';
 import { AppText } from '@/components/ui/app-text';
 import { PrimaryButton } from '@/components/ui/primary-button';
+import { SheetScreen } from '@/components/ui/sheet-screen';
 import { BrandColors, Radius } from '@/constants/brand';
 import { Spacing } from '@/constants/theme';
 import { APPLIANCE_PRESETS, CUSTOM_APPLIANCE_ICON, type AppliancePreset } from '@/data/assistant/appliances';
@@ -97,7 +97,7 @@ export default function CalculatorScreen() {
   const hasApplianceErrors = Object.keys(form.applianceErrors).length > 0;
 
   return (
-    <AssistantFrame
+    <SheetScreen
       title="حاسبة الطاقة الشمسية"
       backLabel="رجوع إلى المساعد"
       onBack={goBack}
@@ -264,7 +264,7 @@ export default function CalculatorScreen() {
           ))}
         </View>
       </NoticeCard>
-    </AssistantFrame>
+    </SheetScreen>
   );
 }
 

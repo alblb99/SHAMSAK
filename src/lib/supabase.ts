@@ -1,7 +1,7 @@
-import 'expo-sqlite/localStorage/install';
-
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
+
+import { sessionStorage } from '@/lib/session-storage';
 
 /**
  * Supabase client for the app. It only ever uses the public Project URL and the
@@ -25,7 +25,7 @@ export const supabase: SupabaseClient | null =
     ? createClient(url, publishableKey, {
         auth: {
           // Keeps the user signed in across app launches.
-          storage: localStorage,
+          storage: sessionStorage,
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: false,

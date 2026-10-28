@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { BrandColors } from '@/constants/brand';
+import { AuthProvider, useAuth } from '@/providers/auth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -45,10 +46,34 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={ShamsakTheme}>
-      <StatusBar style="dark" />
-      <AnimatedSplashOverlay />
-      {/* The tabs are one screen of this stack; detail screens push on top of them. */}
-      <Stack screenOptions={{ headerShown: false }} />
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <AnimatedSplashOverlay />
+        <RootStack />
+      </AuthProvider>
     </ThemeProvider>
+  );
+}
+
+/**
+ * The tabs are one screen of this stack; detail screens push on top of them.
+ * Sign-in and sign-up are only for signed-out users, and the account screen only
+ * for signed-in ones. These guards are for navigation only; the database's Row
+ * Level Security is what protects the data.
+ */
+function RootStack() {
+  const { session } = useAuth();
+  const isSignedIn = !!session;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!isSignedIn} redirectTo="/more">
+        <Stack.Screen name="auth/sign-in" />
+        <Stack.Screen name="auth/sign-up" />
+      </Stack.Protected>
+      <Stack.Protected guard={isSignedIn} redirectTo="/auth/sign-in">
+        <Stack.Screen name="account" />
+      </Stack.Protected>
+    </Stack>
   );
 }
